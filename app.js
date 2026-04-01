@@ -46,7 +46,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if(savedUser) {
         try {
             currentUser = JSON.parse(savedUser);
-            if(AUTH_USERS[currentUser.username]) {
+            if(AUTH_USERS[currentUser.email]) {
                 showApp();
             }
         } catch(e) {}
