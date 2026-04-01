@@ -1,0 +1,43 @@
+html { font-family: 'Inter', sans-serif; }
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+.dark ::-webkit-scrollbar-thumb { background: #475569; }
+
+.material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+
+/* Animações e Efeitos */
+.metric-card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+.metric-card:hover { 
+    transform: translateY(-4px); 
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1); 
+}
+.dark .metric-card:hover { box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5); }
+
+.customer-card { transition: all 0.2s ease-in-out; cursor: grab; }
+.customer-card:hover { box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); transform: scale(1.01); }
+.customer-card:active { cursor: grabbing; }
+.customer-card.dragging { opacity: 0.5; transform: scale(1.05); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2); z-index: 50; }
+
+.drag-over { border: 2px dashed #10b981; background-color: rgba(16, 185, 129, 0.05); }
+
+/* Switch Styling Dark Mode */
+.toggle-switch { width: 44px; height: 24px; background-color: #cbd5e1; border-radius: 12px; position: relative; cursor: pointer; transition: background-color 0.3s; }
+.dark .toggle-switch { background-color: #10b981; }
+.toggle-switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; background-color: white; border-radius: 50%; transition: transform 0.3s; }
+.dark .toggle-switch::after { transform: translateX(20px); }
+
+/* Modal Transitions */
+.modal-overlay { backdrop-filter: blur(4px); opacity: 0; pointer-events: none; transition: opacity 0.2s ease-out; }
+.modal-overlay.active { opacity: 1; pointer-events: auto; }
+.modal-content { transform: scale(0.95) translateY(10px); transition: all 0.2s ease-out; }
+.modal-overlay.active .modal-content { transform: scale(1) translateY(0); }
+
+/* Login & SPA Views Transitions */
+#loginScreen { transition: opacity 0.4s ease-out; }
+#appScreen { opacity: 0; pointer-events: none; transition: opacity 0.5s ease-in; position: absolute; inset: 0; display: none; }
+#appScreen.active { opacity: 1; pointer-events: auto; display: flex; position: relative; }
+
+.view-panel { display: none; opacity: 0; transition: opacity 0.3s ease-in; }
+.view-panel.active { display: block; opacity: 1; }

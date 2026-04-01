@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tera Gestão - SaaS Dashboard</title>
+    <!-- Tailwind CSS & Icons -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#d2f34c", // Neon lime from screenshot
+                        primaryDark: "#bce226",
+                        dark: "#0f172a", // Slate 900
+                        surface: "#ffffff",
+                        background: "#fafafa", // Lightest gray
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="app.css">
+</head>
+<body class="bg-background text-slate-800 antialiased flex flex-col h-screen overflow-hidden dark:bg-slate-900 dark:text-slate-200 transition-colors duration-300">
+
+    <!-- === TELA DE LOGIN === -->
+    <div id="loginScreen" class="fixed inset-0 z-50 bg-background flex flex-col justify-center items-center overflow-hidden">
+        <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/20 rounded-full blur-[120px] opacity-70 pointer-events-none"></div>
+        <div class="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-slate-900 text-white rounded-full blur-[120px] opacity-70 pointer-events-none"></div>
+
+        <div class="w-full max-w-md p-8 md:p-10 bg-white rounded-2xl shadow-xl border border-slate-200 relative z-10 transition-all duration-300">
+            <div class="flex flex-col items-center mb-8">
+                <div class="w-16 h-16 bg-slate-900 text-primary rounded-xl flex items-center justify-center mb-6 shadow-md">
+                    <span class="material-symbols-outlined text-3xl">auto_awesome</span>
+                </div>
+                <h1 class="text-3xl font-bold tracking-tight text-slate-900">Tera Marketing</h1>
+                <p class="text-slate-500 mt-2 text-sm">Acesse o sistema de Gestão</p>
+            </div>
+
+            <form id="loginForm" class="space-y-5" onsubmit="handleLogin(event)">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700">E-mail de Acesso</label>
+                        <div class="relative">
+                            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">mail</span>
+                            <input type="email" id="email" required placeholder="carlos@teramarketing.com" class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-primary focus:border-primary focus:bg-white transition-all outline-none" />
+                        </div>
+                    </div>
+
+                <div class="space-y-1">
+                    <label class="block text-sm font-semibold text-slate-700">Senha</label>
+                    <div class="relative">
+                        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">lock</span>
+                        <input type="password" id="password" required placeholder="admin" class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-primary focus:border-primary focus:bg-white transition-all outline-none" />
+                    </div>
+                </div>
+                </div>
+                <div id="loginError" class="hidden text-center text-xs font-bold text-red-500 bg-red-50 p-2 rounded -mt-2"></div>
+                <button type="submit" class="w-full bg-slate-900 text-white py-3.5 rounded-lg text-sm font-semibold tracking-wide hover:bg-slate-800 active:scale-[0.98] transition-all shadow-md mt-6 flex justify-center items-center gap-2">
+                    Acessar Gestão
+                    <span class="material-symbols-outlined text-[18px]">east</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- === APLICAÇÃO SAAS (SPA) === -->
+    <div id="appScreen" class="flex-1 w-full h-full flex">
+        
+        <!-- SIDEBAR -->
+        <aside class="w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col justify-between transition-colors z-20 shadow-none relative shrink-0">
+            <div>
+                <!-- Logo -->
+                <div class="h-16 flex items-center px-6 mt-4">
+                    <div class="flex items-center gap-1.5">
+                        <span class="font-bold text-2xl tracking-tighter text-slate-900 dark:text-white">tera</span>
+                        <div class="border-[1.5px] border-slate-800 dark:border-slate-300 rounded px-1.5 py-0.5 -skew-x-6 text-slate-700 dark:text-slate-300 text-xs font-semibold uppercase tracking-widest">
+                            gestão
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Perfil em caixa cinza -->
+                <div class="px-5 py-4">
+                    <div class="bg-slate-100 dark:bg-slate-800 rounded-xl p-3 flex items-center gap-3 relative group cursor-pointer hover:ring-2 hover:ring-primary/50 transition-all" onclick="openProfileModal(currentUser.email)">
+                        <div class="w-10 h-10 rounded-full bg-slate-300 flex items-center justify-center text-slate-700 font-bold overflow-hidden shrink-0">
+                            <img id="sidebarAvatar" src="https://ui-avatars.com/api/?name=User&background=random" class="w-full h-full object-cover">
+                        </div>
+                        <div class="flex-1 overflow-hidden">
+                            <p id="sidebarName" class="text-[13px] font-bold text-slate-900 dark:text-slate-100 leading-tight block truncate">Carregando...</p>
+                            <p id="sidebarRole" class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">Aguarde</p>
+                        </div>
+                        <button onclick="event.stopPropagation(); logoutUser();" class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-red-500 transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100" title="Sair da Conta">
+                            <span class="material-symbols-outlined text-[16px]">logout</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Menu Interativo de Abas -->
+                <div class="px-5 mt-2 mb-2">
+                    <p class="text-xs font-semibold text-slate-400 dark:text-slate-500 mb-2 px-2">Menu</p>
+                </div>
+                <nav class="px-3 space-y-1.5" id="mainMenu">
+                    <a href="#" onclick="switchView('view-dashboard', this)" class="menu-item flex items-center justify-between px-4 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 transition-colors">
+                        <div class="flex items-center gap-3">
+                            <span class="material-symbols-outlined text-[20px]">dashboard</span>
+                            <span class="text-[13px] font-semibold">Dashboard</span>
+                        </div>
+                    </a>
+                    <a href="#" onclick="switchView('view-customers', this)" class="menu-item flex items-center justify-between px-4 py-2.5 rounded-xl bg-primary text-slate-900 font-bold transition-colors shadow-sm">
+                        <div class="flex items-center gap-3">
+                            <span class="material-symbols-outlined text-[20px]">task_alt</span>
+                            <span class="text-[13px] font-bold">Kanban</span>
+                        </div>
+                    </a>
+                    <a href="#" onclick="switchView('view-production', this)" class="menu-item flex items-center justify-between px-4 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 transition-colors">
+                        <div class="flex items-center gap-3">
+                            <span class="material-symbols-outlined text-[20px]">videocam</span>
+                            <span class="text-[13px] font-semibold">Produção & Edição</span>
+                        </div>
+                    </a>
+                    <a href="#" onclick="switchView('view-reports', this)" class="menu-item flex items-center justify-between px-4 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 transition-colors">
+                        <div class="flex items-center gap-3">
+                            <span class="material-symbols-outlined text-[20px]">analytics</span>
+                            <span class="text-[13px] font-semibold">Relatórios</span>
+                        </div>
+                    </a>
+                    <a href="#" id="menuTeam" onclick="switchView('view-team', this)" class="menu-item flex items-center justify-between px-4 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 transition-colors">
+                        <div class="flex items-center gap-3">
+                            <span class="material-symbols-outlined text-[20px]">groups</span>
+                            <span class="text-[13px] font-semibold">Minha Equipe</span>
+                        </div>
+                    </a>
+                </nav>
+            </div>
+            
+            <div class="p-6">
+                <button onclick="logout()" class="flex items-center gap-3 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition-colors w-full">
+                    <span class="material-symbols-outlined text-[20px]">logout</span>
+                    <span class="text-sm font-medium">Sair da Conta</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="flex-1 flex flex-col relative min-w-0 bg-background dark:bg-slate-900 overflow-hidden">
+            
+            <!-- HEADER SUPERIOR COMUM A TODAS AS ABAS -->
+            <header class="h-16 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between px-8 shadow-sm transition-colors shrink-0 z-10">
+                <div class="relative w-64 md:w-96 hidden sm:block">
+                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg">search</span>
+                    <input type="text" id="searchInput" placeholder="Buscar clientes ou tarefas..." class="w-full pl-10 pr-4 py-2 bg-slate-100 dark:bg-slate-700/50 text-sm rounded-lg border-transparent focus:bg-white focus:border-primary focus:ring-1 focus:ring-primary dark:text-slate-200 outline-none transition-all">
+                </div>
+                
+                <div class="flex items-center gap-4 ml-auto">
+                    <div id="darkModeBtn" class="toggle-switch mr-2 hidden sm:block"></div>
+                    
+                    <button class="relative p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-full transition-colors active:scale-95">
+                        <span class="material-symbols-outlined">notifications</span>
+                        <div class="absolute top-1 right-1 w-2 h-2 bg-primary rounded-full border border-white dark:border-slate-800"></div>
+                    </button>
+                    
+                    <button onclick="openModal()" class="ml-2 bg-slate-900 hover:bg-slate-800 dark:bg-primary dark:hover:bg-primaryDark text-white px-4 py-2 rounded-lg text-sm font-semibold tracking-wide flex items-center gap-2 transform active:scale-95 shadow-md shadow-slate-900/20 transition-all">
+                        <span class="material-symbols-outlined text-sm">add</span>
+                        Novo Cliente
+                    </button>
+                </div>
+            </header>
+
+            <!-- CONTEÚDO SCROLL -->
+            <div class="flex-1 overflow-auto p-6 md:p-8 relative">
+                
+                <!-- === ABA 1: DASHBOARD GERAL === -->
+                <div id="view-dashboard" class="view-panel">
+                    <div class="mb-8 border-b border-slate-200 dark:border-slate-700 pb-4">
+                        <h1 class="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">Dashboard de Vídeo Status</h1>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Distorção do funil de produção audiovisual.</p>
+                    </div>
+                    
+                    <!-- KEY METRICS DA PRODUÇÃO DO MÊS (Conectadas ao App.js) -->
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                        <div class="bg-white dark:bg-slate-800 p-6 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col justify-between h-32">
+                            <h3 class="text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider flex items-center gap-1">
+                                <span class="material-symbols-outlined text-[16px]">pending_actions</span> A Produzir
+                            </h3>
+                            <div class="mt-4 flex items-baseline gap-2 mt-auto">
+                                <span class="text-4xl font-black text-slate-600 dark:text-slate-300" id="dash-aproduzir">0</span>
+                                <span class="text-xs font-semibold text-slate-400">Clientes</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-white dark:bg-slate-800 p-6 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col justify-between h-32 border-l-4 border-l-amber-500">
+                            <h3 class="text-amber-600 dark:text-amber-500 text-xs font-bold uppercase tracking-wider flex items-center gap-1">
+                                <span class="material-symbols-outlined text-[16px]">movie_edit</span> Em Produção
+                            </h3>
+                            <div class="mt-4 flex items-baseline gap-2 mt-auto">
+                                <span class="text-4xl font-black text-slate-900 dark:text-white" id="dash-emproducao">0</span>
+                                <span class="text-xs font-semibold text-amber-500">Fluxo Atual</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-white dark:bg-slate-800 p-6 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col justify-between h-32 border-l-4 border-l-primary">
+                            <h3 class="text-primary text-xs font-bold uppercase tracking-wider flex items-center gap-1">
+                                <span class="material-symbols-outlined text-[16px]">check_circle</span> Produzido
+                            </h3>
+                            <div class="mt-4 flex items-baseline gap-2 mt-auto">
+                                <span class="text-4xl font-black text-slate-900 dark:text-white" id="dash-produzido">0</span>
+                                <span class="text-xs font-semibold text-primary">Concluídos</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-900 dark:bg-primary/10 border border-slate-800 dark:border-primary/20 p-6 rounded-xl shadow-sm text-white dark:text-primary flex flex-col justify-between h-32">
+                            <h3 class="text-slate-400 dark:text-primary/70 text-xs font-bold uppercase tracking-wider">Metas de Edição</h3>
+                            <div class="mt-4 flex flex-col gap-1 mt-auto">
+                                <span class="text-4xl font-black text-white dark:text-primary" id="dash-health">0%</span>
+                                <span class="text-xs text-slate-400 dark:text-primary/80">Vídeos entregues no mês</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl p-8 flex flex-col items-center justify-center text-center">
+                        <span class="material-symbols-outlined text-6xl text-slate-300 dark:text-slate-600 mb-4">insights</span>
+                        <h3 class="text-lg font-bold text-slate-800 dark:text-slate-200">Gráfico de Crescimento</h3>
+                        <p class="text-slate-500 max-w-sm mt-2 text-sm">O módulo de gráficos dinâmicos conecta com os relatórios das métricas acima.</p>
+                    </div>
+                </div>
+
+                <!-- === ABA 2: CUSTOMER FLOW (KANBAN) === -->
+                <div id="view-customers" class="view-panel active">
+                    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+                        <div>
+                            <h1 class="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">Fluxo de Gravação (Kanban)</h1>
+                            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">SaaS de Gestão de Clientes e Audiovisual.</p>
+                        </div>
+                        
+                        <div class="flex items-center gap-3">
+                            <div class="relative">
+                                <select id="monthSelector" class="appearance-none bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg py-2 pl-4 pr-10 text-sm font-semibold text-slate-800 dark:text-slate-200 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer transition-colors">
+                                </select>
+                                <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-lg">expand_more</span>
+                            </div>
+                            <button onclick="duplicarMes()" class="p-2 text-slate-500 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:text-primary hover:border-primary shadow-sm rounded-lg transition-all active:scale-95 group" title="Duplicar mês anterior">
+                                <span class="material-symbols-outlined text-lg">file_copy</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 h-auto min-h-[500px]">
+                        <!-- Coluna 1: A Fazer -->
+                        <div class="flex flex-col h-full bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700" data-shift="a_produzir" ondragover="allowDrop(event)" ondrop="handleDrop(event)" ondragenter="handleDragEnter(event)" ondragleave="handleDragLeave(event)">
+                            <div class="px-5 pt-6 pb-2 border-transparent flex flex-wrap items-center gap-2">
+                                <span class="font-bold text-[15px] text-slate-800 dark:text-slate-200">A Fazer</span>
+                                <span class="font-semibold text-[15px] text-slate-400 dark:text-slate-500">(<span id="count-a_produzir">0</span>)</span>
+                            </div>
+                            <div class="flex-1 p-3 md:p-4 space-y-4 column-dropzone" id="dropzone-a_produzir"></div>
+                        </div>
+
+                        <!-- Coluna 2: Em Progresso -->
+                        <div class="flex flex-col h-full bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700" data-shift="em_producao" ondragover="allowDrop(event)" ondrop="handleDrop(event)" ondragenter="handleDragEnter(event)" ondragleave="handleDragLeave(event)">
+                            <div class="px-5 pt-6 pb-2 border-transparent flex flex-wrap items-center gap-2">
+                                <span class="font-bold text-[15px] text-slate-800 dark:text-slate-200">Em Progresso</span>
+                                <span class="font-semibold text-[15px] text-slate-400 dark:text-slate-500">(<span id="count-em_producao">0</span>)</span>
+                            </div>
+                            <div class="flex-1 p-3 md:p-4 space-y-4 column-dropzone" id="dropzone-em_producao"></div>
+                        </div>
+
+                        <!-- Coluna 3: Finalizado -->
+                        <div class="flex flex-col h-full bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700" data-shift="produzido" ondragover="allowDrop(event)" ondrop="handleDrop(event)" ondragenter="handleDragEnter(event)" ondragleave="handleDragLeave(event)">
+                            <div class="px-5 pt-6 pb-2 border-transparent flex flex-wrap items-center gap-2">
+                                <span class="font-bold text-[15px] text-slate-800 dark:text-slate-200">Finalizado</span>
+                                <span class="font-semibold text-[15px] text-slate-400 dark:text-slate-500">(<span id="count-produzido">0</span>)</span>
+                            </div>
+                            <div class="flex-1 p-3 md:p-4 space-y-4 column-dropzone" id="dropzone-produzido"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- === ABA 3: PRODUÇÃO E STATUS TABLE === -->
+                <div id="view-production" class="view-panel">
+                    <div class="mb-8 border-b border-slate-200 dark:border-slate-700 pb-4">
+                        <h1 class="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">Status de Produção</h1>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Supervisão de dados atualizada pela equipe (Filtra pelo mês selecionado).</p>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden shadow-sm">
+                        <table class="w-full text-left text-sm text-slate-600 dark:text-slate-300 border-collapse">
+                            <thead class="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-700 text-[11px] uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400">
+                                <tr>
+                                    <th class="p-4 w-[25%]">Cliente / Projeto</th>
+                                    <th class="p-4 w-[10%] text-center border-x border-slate-200 dark:border-slate-700">Qtd. Vídeos</th>
+                                    <th class="p-4 w-[15%]">Data Estimada</th>
+                                    <th class="p-4 w-[15%]">Conclusão Real</th>
+                                    <th class="p-4 w-[15%]">Status Interno</th>
+                                    <th class="p-4 w-[15%]">Ação</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productionTableBody">
+                                <!-- Populated dynamically by app.js relative to the selected Month -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- === ABA 4: RELATÓRIOS === -->
+                <div id="view-reports" class="view-panel">
+                    <div class="mb-8 border-b border-slate-200 dark:border-slate-700 pb-4">
+                        <h1 class="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">Emissão de Relatórios</h1>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Exportação de planilhas e auditoria da gestão.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div onclick="exportToCSV()" class="bg-primary hover:bg-primaryDark text-white border border-transparent shadow p-6 rounded-xl relative transition-all cursor-pointer group active:scale-[0.98]">
+                            <div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center mb-4 transition-colors">
+                                <span class="material-symbols-outlined text-2xl text-white">csv</span>
+                            </div>
+                            <h3 class="font-bold text-lg">Exportar Contratos (.CSV)</h3>
+                            <p class="text-sm text-white/80 mt-2">Baixe todo o histórico cru (em formato planilha/Excel) de todos os clientes, métricas, data de conclusão e meses para auditoria ou uso externo.</p>
+                        </div>
+                        <div class="bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 p-6 rounded-xl relative hover:border-slate-300 dark:hover:border-slate-600 transition-colors cursor-pointer group">
+                            <div class="w-12 h-12 rounded-full bg-white dark:bg-slate-700 shadow flex items-center justify-center mb-4 group-hover:bg-slate-900 group-hover:dark:bg-white group-hover:text-white group-hover:dark:text-slate-900 transition-colors text-slate-600 dark:text-slate-300">
+                                <span class="material-symbols-outlined text-xl">picture_as_pdf</span>
+                            </div>
+                            <h3 class="font-bold text-slate-800 dark:text-white">Gráficos em PDF</h3>
+                            <p class="text-sm text-slate-500 mt-2">Resumo visual de performance mês a mês para prestação de contas com stakeholders (Em Breve).</p>
+                        </div>
+                    </div>
+                </div>
+                </div>
+
+                <!-- === ABA 5: EQUIPE === -->
+                <div id="view-team" class="view-panel h-full flex flex-col overflow-y-auto">
+                    <div class="mb-8 border-b border-slate-200 dark:border-slate-700 pb-4">
+                        <h1 class="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">Minha Equipe</h1>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Gerencie os acessos e funções dos colaboradores Tera Marketing.</p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pb-12" id="teamGrid">
+                        <!-- Renderizado via JS -->
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- === MODAL NOVO/EDITAR (CRUD) DO CUSTOMER FLOW === -->
+    <div id="customerModal" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 transition-opacity duration-300">
+        <div class="modal-content bg-white dark:bg-slate-800 w-full max-w-[420px] rounded-2xl shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-700 m-4">
+            <div class="flex justify-between items-center px-6 py-4 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50">
+                <h3 class="text-lg font-bold text-slate-800 dark:text-slate-200" id="modalTitle">Novo Cliente</h3>
+                <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors bg-white dark:bg-slate-700 p-1.5 rounded-lg shadow-sm">
+                    <span class="material-symbols-outlined text-lg">close</span>
+                </button>
+            </div>
+            <form id="customerForm" class="p-6 space-y-4">
+                <input type="hidden" id="customerId">
+                
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wide mb-1.5">Empresa/Cliente</label>
+                    <input type="text" id="custName" required class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg py-2.5 px-3 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary transition-colors text-slate-800 dark:text-slate-100 shadow-sm" placeholder="Nome comercial">
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wide mb-1.5">Turno</label>
+                        <select id="custShift" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg py-2.5 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary text-slate-800 dark:text-slate-100 cursor-pointer shadow-sm">
+                            <option value="manha">Manhã</option>
+                            <option value="tarde">Tarde</option>
+                            <option value="noite">Noite</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wide mb-1.5">Vídeos (Meta)</label>
+                        <input type="number" id="custGoal" min="1" required class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg py-2.5 px-3 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary transition-colors text-slate-800 dark:text-slate-100 shadow-sm" placeholder="Ex: 8">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wide mb-1.5">Dia de Gravação</label>
+                        <input type="text" id="custDay" placeholder="Ex: Toda Segunda" required class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg py-2.5 px-3 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary transition-colors text-slate-800 dark:text-slate-100 shadow-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wide mb-1.5">Tipo de Serviço</label>
+                        <select id="custServiceType" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg py-2.5 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary text-slate-800 dark:text-slate-100 cursor-pointer shadow-sm">
+                            <option value="edição">Edição</option>
+                            <option value="gravação">Gravação</option>
+                            <option value="ambos" selected>Edição & Gravação</option>
+                        </select>
+                    </div>
+                </div>
+
+
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wide mb-1.5">Observações Visuais</label>
+                    <textarea id="custObs" rows="3" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg py-2.5 px-3 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary transition-colors resize-none text-slate-800 dark:text-slate-100 shadow-sm" placeholder="Foco em autoridade e tons fechados..."></textarea>
+                </div>
+
+                <div class="pt-3 flex gap-3">
+                    <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-lg border border-slate-200 dark:border-slate-600 text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">Cancelar</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-lg bg-primary hover:bg-primaryDark text-slate-900 font-bold tracking-wide transition-colors shadow-md shadow-primary/20">Salvar Cliente</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- === MODAL PERFIL/USUÁRIO === -->
+    <div id="profileModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100] hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl scale-95 opacity-0 transition-all duration-300" id="profileModalContent">
+            <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50/50 dark:bg-slate-800/80">
+                <h3 class="font-bold text-slate-800 dark:text-white" id="profileModalTitle">Editar Perfil</h3>
+                <button onclick="closeProfileModal()" class="text-slate-400 hover:text-slate-600 transition-colors"><span class="material-symbols-outlined">close</span></button>
+            </div>
+            <form id="profileForm" class="p-6 space-y-4" onsubmit="handleProfileSubmit(event)">
+                <input type="hidden" id="profOriginalEmail">
+                
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wide mb-1.5">Nome de Exibição</label>
+                    <input type="text" id="profName" required class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg py-2.5 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary text-slate-800 dark:text-white shadow-sm">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wide mb-1.5">E-mail de Acesso</label>
+                    <input type="email" id="profEmail" required class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg py-2.5 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary text-slate-800 dark:text-white shadow-sm disabled:opacity-60 disabled:cursor-not-allowed">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wide mb-1.5">Cargo / Função</label>
+                    <input type="text" id="profCargo" required class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg py-2.5 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary text-slate-800 dark:text-white shadow-sm disabled:opacity-60 disabled:cursor-not-allowed">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wide mb-1.5">Nível de Acesso</label>
+                    <select id="profRole" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg py-2.5 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary text-slate-800 dark:text-white shadow-sm disabled:opacity-60 disabled:cursor-not-allowed">
+                        <option value="admin">Administrador (Total)</option>
+                        <option value="editor">Videomaker / Editor</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wide mb-1.5">Senha de Acesso</label>
+                    <input type="text" id="profPass" required class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg py-2.5 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary text-slate-800 dark:text-white shadow-sm placeholder-slate-400" placeholder="Nova senha">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wide mb-1.5 flex justify-between">
+                        <span>URL da Foto (Opcional)</span>
+                        <a href="https://postimages.org/" target="_blank" class="text-primary hover:underline lowercase font-normal">Hospedar img</a>
+                    </label>
+                    <input type="url" id="profAvatar" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg py-2.5 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary text-slate-800 dark:text-white shadow-sm placeholder-slate-400" placeholder="https://...">
+                </div>
+
+                <div class="pt-3">
+                    <button type="submit" class="w-full py-2.5 rounded-lg bg-primary hover:bg-primaryDark text-slate-900 font-bold tracking-wide transition-colors shadow-md shadow-primary/20">Salvar Alterações</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- === TOAST NOTIFICATION === -->
+    <div id="toast" class="fixed bottom-6 right-6 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 border border-slate-800 text-white px-5 py-3 rounded-lg shadow-xl font-medium text-sm flex items-center gap-3 z-50">
+        <span class="material-symbols-outlined text-primary text-xl">check_circle</span>
+        <span id="toastMsg">Feito!</span>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
